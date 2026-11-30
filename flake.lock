@@ -25,11 +25,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795374953,
-        "narHash": "sha256-YxqU0i+CDujb1FZh/T/HeHO7JEyIuIJFwELq2R3F2sc=",
+        "lastModified": 1795636383,
+        "narHash": "sha256-XnesbN6wq0Ed21Lcm+HPsIKrUERX5HBPa4aKepvIOVA=",
         "owner": "MrLesk",
         "repo": "Backlog.md",
-        "rev": "c54cf883f65d35deed8e26655c2f1990dfee297a",
+        "rev": "92be610a15999140ce34ca5d584aa4e78f73a9f3",
         "type": "github"
       },
       "original": {
@@ -104,11 +104,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1795215682,
-        "narHash": "sha256-NzqBLAIGMiQesm6Fe0hO9OXjBzeNJ9x6XO9F97pTKaw=",
+        "lastModified": 1795572098,
+        "narHash": "sha256-wOpnOftqLD2aIG0bv39tbKwayZfW7iQ2gWsykIOToGg=",
         "owner": "sadjow",
         "repo": "claude-code-nix",
-        "rev": "4c9d590f6924cd7bb4437c0a8636abc3ea506ad3",
+        "rev": "19faa670a1e75f6fb055ae401b5d3d792371e077",
         "type": "github"
       },
       "original": {
@@ -125,11 +125,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795137002,
-        "narHash": "sha256-RTDrPxHWMzqd70es9u2VFjksupuQoL90zn/5KxMpS34=",
+        "lastModified": 1795479821,
+        "narHash": "sha256-lH+q2CTEbrqLdp7OHu+mCFatnrsd+sD042QsFo83p0M=",
         "owner": "sadjow",
         "repo": "codex-cli-nix",
-        "rev": "6d6ef45c0f3b694473aaeadd4dde7fbe684f5308",
+        "rev": "230352463484f8a8e7fd1417c98721bf65fe63c3",
         "type": "github"
       },
       "original": {
@@ -500,11 +500,11 @@
     "obsidian-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1795194247,
-        "narHash": "sha256-L6qIfM2TKp+g3j0J2SxfWf5qeqahCe7+YcSOMPoePOs=",
+        "lastModified": 1795714998,
+        "narHash": "sha256-OBqGXILvtpMiwe7ErNVeY71j2FCO2mSwNomu0T+4ngU=",
         "owner": "kepano",
         "repo": "obsidian-skills",
-        "rev": "b110b2f8e9eb1f287892f937050dfd40af862cbb",
+        "rev": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
         "type": "github"
       },
       "original": {
@@ -535,11 +535,11 @@
     "paseo-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1795451052,
-        "narHash": "sha256-SjfvUF3f+tuQHUnoaXZUaMwpt8tIMvCK1LZqI4a2Iow=",
+        "lastModified": 1796074959,
+        "narHash": "sha256-QRnKaGm40MjhcVQrIUypZ3CYNE9/PzJe5NYV/zsJYSU=",
         "owner": "getpaseo",
         "repo": "paseo",
-        "rev": "ecb25014584ebcab7ecd62926b6ce003ecb158e5",
+        "rev": "4c480c9afe2fd92f17707d76314761a29435c7f7",
         "type": "github"
       },
       "original": {
@@ -742,11 +742,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795173499,
-        "narHash": "sha256-J8IYl3oEdctyvBgWr+/L01MY5Xm0TU4WXwZDccN5jjk=",
+        "lastModified": 1795894162,
+        "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "a0a97e31a897a3537eea5c49df4f8adaa83b3b37",
+        "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
         "type": "github"
       },
       "original": {
