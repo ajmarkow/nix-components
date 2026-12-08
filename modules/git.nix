@@ -129,7 +129,7 @@ let
       fi
       # -z/-0 (NUL-delimited) rather than newline-delimited: a plain `xargs`
       # here splits on ALL whitespace, not just newlines, so any staged path
-      # containing a space (e.g. backlog-md task files like
+      # containing a space (e.g. task files like
       # "task-19 - some title.md") gets shredded into bogus fragments and
       # treefmt fails with "error resolving path" on each fragment. The
       # `staged` variable above is only ever used for its emptiness, never

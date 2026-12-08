@@ -13,7 +13,6 @@ let
     "aws-mcp-setup"
     "aws-serverless-eda"
     "aws-sst-development"
-    "backlog-md"
     "dispatching-parallel-agents"
     "executing-plans"
     "finishing-a-development-branch"

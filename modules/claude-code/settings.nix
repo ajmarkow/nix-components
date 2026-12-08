@@ -49,7 +49,6 @@
           "Bash(paseo ls*)"
           "Bash(npm test)"
           "Bash(npm run lint)"
-          "Bash(backlog task list*)"
           # All MCP servers are aggregated behind one mcpm endpoint (server key
           # `mcpm`, injected via the home-manager plugin). mcpm's FastMCP proxy
           # prefixes each underlying server: tool `nix` on the `nixos` server is
