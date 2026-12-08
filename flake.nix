@@ -44,7 +44,7 @@
     # computed against paseo's own pinned nixpkgs, and a different node/npm
     # version changes the hash (see lib/paseo-package.nix for the override
     # this forces nix-server to carry).
-    paseo.url = "github:getpaseo/paseo/v0.12.0";
+    paseo.url = "github:getpaseo/paseo/v0.20.2";
     superpowers-skills = {
       url = "github:obra/superpowers";
       flake = false;
