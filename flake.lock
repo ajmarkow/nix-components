@@ -518,16 +518,16 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1792392341,
-        "narHash": "sha256-vi1LplKz2f4bRQgJi5PFwJSih4WEv6Uh0CRfwi1oEuU=",
+        "lastModified": 1796695988,
+        "narHash": "sha256-7p+rjdaYCbFaKX9zjX0v2bADI3A0bHiCFmqcgbcUuwo=",
         "owner": "getpaseo",
         "repo": "paseo",
-        "rev": "cafe4b01c8522ff39560241c5deb01427dc8dc5b",
+        "rev": "6d9c2f71d92937a95bd2309d6f8e924eb20ef4e6",
         "type": "github"
       },
       "original": {
         "owner": "getpaseo",
-        "ref": "v0.12.0",
+        "ref": "v0.20.2",
         "repo": "paseo",
         "type": "github"
       }

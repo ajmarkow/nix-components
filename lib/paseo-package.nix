@@ -6,7 +6,7 @@
 # in lockstep instead of two independently drifting overrideAttrs blocks.
 #
 # npmDepsHash is optional: nix-server's linux value is already known-good
-# (sha256-ObBdUmNSW+vDjzA7EbCDfZrB0nYDmcWmWe+UCoTMh/M=). The equivalent
+# (sha256-dJOgd/tXD2y7afijhdp/WBmf23IjHNKHF1A4u0oXmTU=). The equivalent
 # aarch64-darwin hash has not been verified by a real build, so a caller that
 # doesn't know it yet should omit it and let paseo's own npm-deps.hash file
 # stand -- a wrong placeholder hash would guarantee a build failure, where
