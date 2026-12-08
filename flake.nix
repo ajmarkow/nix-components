@@ -32,7 +32,7 @@
   description = "Reusable Nix modules shared across multiple host configurations";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
     paseo-skills = {
       url = "github:getpaseo/paseo";
@@ -84,7 +84,7 @@
     claude-code-nix.inputs.nixpkgs.follows = "nixpkgs";
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
     codex-cli-nix.inputs.nixpkgs.follows = "nixpkgs";
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # Not in nixpkgs; consumed from its own flake, which wraps the bundlerApp
     # derivation in the repo's nix/ directory.
