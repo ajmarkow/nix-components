@@ -31,8 +31,8 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
   pnpmDeps = pkgs.fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     prePnpmInstall = finalAttrs.pnpmPatch;
-    fetcherVersion = 3;
-    hash = "sha256-aULoD2FdLRpTRFbecs+Ihe2vceJQ7SbbInrU3VHH6aM=";
+    fetcherVersion = 5;
+    hash = "sha256-ELWFcjgAhhS/5Xcte0oR2gHHmq5z5xGfUJ4+sL+WDQ4=";
   };
 
   postPatch = finalAttrs.pnpmPatch;
