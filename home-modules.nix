@@ -60,7 +60,6 @@ let
         _module.args.codexPluginCcSource = inputs.codex-plugin-cc;
       }
       // lib.optionalAttrs (name == "packages.nix") {
-        _module.args.backlogMd = inputs.backlog-md;
         _module.args.snippetCli = inputs.snippet-cli;
       }
       // lib.optionalAttrs (name == "git.nix") {

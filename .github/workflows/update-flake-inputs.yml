@@ -32,7 +32,7 @@ jobs:
           inputs=(
             flake-parts paseo-skills superpowers-skills obsidian-skills
             catppuccin-obsidian aws-skills codex-plugin-cc pyproject-nix uv2nix
-            pyproject-build-systems claude-code-nix codex-cli-nix backlog-md
+            pyproject-build-systems claude-code-nix codex-cli-nix
             snippet-cli treefmt-nix determinate
           )
           nix flake update "${inputs[@]}"
@@ -68,7 +68,7 @@ jobs:
           \`flake-parts\`, \`paseo-skills\`, \`superpowers-skills\`, \`obsidian-skills\`,
           \`catppuccin-obsidian\`, \`aws-skills\`, \`codex-plugin-cc\`, \`pyproject-nix\`,
           \`uv2nix\`, \`pyproject-build-systems\`, \`claude-code-nix\`, \`codex-cli-nix\`,
-          \`backlog-md\`, \`snippet-cli\`, \`treefmt-nix\`, \`determinate\`
+          \`snippet-cli\`, \`treefmt-nix\`, \`determinate\`
 
           \`nixpkgs\` and \`home-manager\` are intentionally excluded from this update.
 

@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  backlogMd,
   snippetCli,
   ...
 }:
@@ -91,7 +90,6 @@ in
       gawk
     ]
     ++ [
-      backlogMd.packages.${pkgs.stdenv.hostPlatform.system}.default
       snippetCli.packages.${pkgs.stdenv.hostPlatform.system}.default
       rtk
     ]
