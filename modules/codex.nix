@@ -14,7 +14,7 @@ let
   skillDirs =
     (readSkillDirs (paseoSkillsSource + "/skills"))
     // (readSkillDirs (superpowersSkillsSource + "/skills"))
-    // (readSkillDirs (obsidianSkillsSource + "/skills"))
+    // (readSkillDirs (obsidianSkillsSource + "/plugins/obsidian/skills"))
     // (readSkillDirs awsSkillsSource)
     // (readSkillDirs ../skills);
 

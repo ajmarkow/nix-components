@@ -34,7 +34,7 @@ let
   skillCommands =
     (readSkills (paseoSkillsSource + "/skills"))
     // (readSkills (superpowersSkillsSource + "/skills"))
-    // (readSkills (obsidianSkillsSource + "/skills"))
+    // (readSkills (obsidianSkillsSource + "/plugins/obsidian/skills"))
     // (readSkills awsSkillsSource)
     // (readSkills ../skills);
   opencodeCommands = lib.mapAttrs (_: template: { inherit template; }) skillCommands;
