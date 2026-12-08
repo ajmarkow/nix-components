@@ -23,3 +23,15 @@ for repo in nix-server nix-mac nix-pixelbook; do
   fi
 done
 ```
+
+## When the change moves the paseo pin
+
+If the nix-components change bumps `paseo.url` in `flake.nix`, the plain lock bump is not enough. Both hosts build paseo through `mkPaseoPackage` with their own `npmDepsHash`. The old hash fails the build against the new version.
+
+Before you push the downstream bump, update the hash in the same commit as `flake.lock`:
+
+- nix-server: `npmDepsHash` in `modules/paseo/_daemon.nix`.
+- nix-mac: `npmDepsHash` in `aj-modules/darwin/system/paseo.nix`. This one value feeds both the CLI (`mkPaseoPackage`) and the desktop app's `npmDeps` override.
+- nix-pixelbook: no paseo build, no change.
+
+Both repos use the same value, because the npm deps content does not vary by system. Get it with the steps in the `bump-paseo` skill.
