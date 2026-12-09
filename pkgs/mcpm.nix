@@ -19,7 +19,10 @@ let
     sourcePreference = "wheel";
   };
 
-  python = pkgs.python3;
+  # uv.lock pins pydantic-core 2.33.2, which ships no cp314 wheel; on
+  # python3 (3.14 since nixpkgs 26.11) it falls back to an sdist build that
+  # needs maturin. Drop the pin once the lock moves to a cp314-ready version.
+  python = pkgs.python313;
 
   pythonSet =
     (pkgs.callPackage pyproject-nix.build.packages {
