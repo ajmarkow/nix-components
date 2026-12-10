@@ -1,11 +1,7 @@
-import type { Plugin } from "@opencode-ai/plugin";
-
 // Bash deny class shared with Claude Code's block-ssh-rg-cd.sh. Thrown
-// errors abort the tool call (same contract as the documented .env
-// protection example). Deny-only: this plugin never rewrites, so it
-// cannot race the secretty redaction wrap in secretty.ts — both plugins
-// run in load order against the same original args, and a deny from
-// either one blocks the call.
+// errors abort the tool call. Deny-only: this plugin never rewrites, so it
+// cannot race the secretty redaction wrap in secretty.ts — a deny from
+// either plugin blocks the call.
 //
 // Keep the git carve-out for ssh: git cannot open an interactive host
 // connection and routinely carries "ssh" as free text (commit messages,
@@ -41,12 +37,16 @@ const isGitCommand = (command: string): boolean => {
   return /^(git\s|rtk\s+git\s|\S*\/git\s)/.test(scan);
 };
 
-export const DenyPlugin: Plugin = async () => {
-  return {
-    "tool.execute.before": async (input, output) => {
-      if (input.tool !== "bash") return;
+// opencode 2 plugin shape: a default export with an id and setup(ctx).
+// opencode 2 rejects opencode 1's named-export plugins outright. The shell
+// tool is "shell" in opencode 2 ("bash" in opencode 1).
+export default {
+  id: "deny",
+  async setup(ctx: any) {
+    await ctx.tool.hook("execute.before", (event: any) => {
+      if (event.tool !== "shell") return;
 
-      const command = output.args.command;
+      const command = event.input?.command;
       if (typeof command !== "string" || command.length === 0) return;
 
       // git grep is version-controlled code search, not filesystem
@@ -73,6 +73,6 @@ export const DenyPlugin: Plugin = async () => {
           "Blocked: no direct ssh/scp/sftp to a host. ssh-add, ssh-keygen, .ssh/ paths and git commands are allowed.",
         );
       }
-    },
-  };
+    });
+  },
 };

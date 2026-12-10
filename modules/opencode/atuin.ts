@@ -10,7 +10,6 @@
  * Then restart opencode.
  */
 
-import type { Plugin } from "@opencode-ai/plugin";
 import { spawn } from "node:child_process";
 
 const ATUIN_AUTHOR = "opencode";
@@ -19,16 +18,15 @@ const ATUIN_AUTHOR = "opencode";
 const ATUIN = "@atuin@";
 const ATUIN_TIMEOUT_MS = 10_000;
 
-// opencode's shell tool keeps the id `bash` for compatibility, even though its
-// module is named `shell`.
-const BASH_TOOL = "bash";
+// opencode 2 names its shell tool `shell` (opencode 1 kept the id `bash`).
+const SHELL_TOOL = "shell";
 
 // A command that did not exit on its own reports a null exit code, so
 // substitute the conventional code for each of the two ways that happens.
 const EXIT_ABORTED = 130;
 const EXIT_TIMED_OUT = 124;
 
-// A denied command reaches neither `shell.env` nor `tool.execute.after`, so its
+// A denied command reaches neither the shell hook nor "execute.after", so its
 // proposal is never claimed and would sit in the map for the life of the
 // session. Bound the map to cap that. Evicting the oldest can in principle drop
 // a command still waiting at its permission prompt, which just goes unrecorded,
@@ -50,9 +48,14 @@ interface AtuinResult {
   stdout: string;
 }
 
-interface ToolOutput {
-  output: string;
-  metadata: unknown;
+// The tool "execute.after" event, as opencode 2.3.0 sends it.
+interface AfterEvent {
+  status?: string;
+  result?: {
+    output?: { output?: unknown; exitCode?: unknown };
+    metadata?: { exit?: unknown };
+  };
+  error?: { message?: unknown };
 }
 
 /**
@@ -130,14 +133,23 @@ async function startHistory(
 
 // The tool records an abort or a timeout in its output text rather than as an
 // exit code, so string matching is the only way to tell the two apart.
-function exitCodeFrom(output: ToolOutput): number {
-  const exit = (output.metadata as { exit?: unknown } | undefined)?.exit;
-  if (typeof exit === "number") return exit;
+function exitCodeFrom(event: AfterEvent): number {
+  const code = event.result?.output?.exitCode ?? event.result?.metadata?.exit;
+  if (typeof code === "number") return code;
 
-  const text = typeof output.output === "string" ? output.output : "";
-  if (text.includes("User aborted the command")) return EXIT_ABORTED;
-  if (/exceeding timeout \d+ ms/.test(text)) return EXIT_TIMED_OUT;
+  const out = event.result?.output?.output;
+  const text = [
+    typeof out === "string" ? out : "",
+    String(event.error?.message ?? ""),
+  ].join("\n");
+  if (/aborted/i.test(text)) return EXIT_ABORTED;
+  if (/exceeding timeout \d+ ms|timed out/i.test(text)) return EXIT_TIMED_OUT;
   return 1;
+}
+
+// Matches the quoting secretty.ts uses when it wraps a command.
+function shellQuoted(value: string): string {
+  return "'" + value.replaceAll("'", "'\"'\"'") + "'";
 }
 
 // A rejected hook aborts opencode's tool call and discards the command's
@@ -152,105 +164,105 @@ async function swallowFailures(
   }
 }
 
-// opencode treats every export of a plugin file as a plugin function and fails
-// to load the file if one is not, so keep this the only export.
-export const AtuinPlugin: Plugin = async ({ directory }) => {
-  // Commands opencode has proposed but is not yet cleared to run, keyed by
-  // tool call ID.
-  const proposed = new Map<string, Proposal>();
-  // Atuin history IDs for commands that did start, keyed by tool call ID.
-  const running = new Map<string, Entry>();
-
-  function propose(callID: string, args: unknown) {
-    const { command, description } = (args ?? {}) as {
-      command?: unknown;
-      description?: unknown;
-    };
-    if (typeof command !== "string" || command.length === 0) return;
-
-    if (proposed.size >= MAX_PROPOSED) {
-      const oldest = proposed.keys().next().value;
-      if (oldest !== undefined) proposed.delete(oldest);
-    }
-
-    proposed.set(callID, {
-      command,
-      intent:
-        typeof description === "string" && description.length > 0
-          ? description
-          : undefined,
-    });
-  }
-
-  async function start(callID: string, cwd: string) {
-    const proposal = proposed.get(callID);
-    if (!proposal) return;
-    proposed.delete(callID);
-
-    const historyId = await startHistory(cwd, proposal);
-    if (historyId) running.set(callID, { historyId, cwd });
-  }
-
-  async function finish(callID: string, output: ToolOutput) {
-    proposed.delete(callID);
-
-    const entry = running.get(callID);
-    if (!entry) return;
-    running.delete(callID);
-
-    await atuin(
-      [
-        "history",
-        "end",
-        entry.historyId,
-        "--exit",
-        String(exitCodeFrom(output)),
-      ],
-      entry.cwd,
-    );
-  }
-
-  return {
-    // A new session, which opencode 1 announces with its id and directory.
-    event: ({ event }) =>
-      swallowFailures(() => {
-        if (event.type !== "session.created") return;
-        const info = (
-          event.properties as { info?: { id?: unknown; directory?: unknown } }
-        ).info;
-        if (typeof info?.id !== "string") return;
-        const cwd =
-          typeof info.directory === "string" && info.directory !== ""
-            ? info.directory
-            : directory;
-        return sessionStarted(info.id, cwd);
-      }),
+// opencode 2 plugin shape: a default export with an id and setup(ctx);
+// opencode 2 rejects opencode 1's named-export plugins outright.
+export default {
+  id: "atuin",
+  async setup(ctx: any) {
+    // Commands opencode has proposed but not yet run, keyed by tool call ID.
+    const proposed = new Map<string, Proposal & { sessionID?: string }>();
+    // Atuin history IDs for commands that did start, keyed by tool call ID.
+    const running = new Map<string, Entry>();
+    // opencode 2 sends no session-created event to plugins in `opencode run`,
+    // so a session is announced on its first command instead.
+    const announced = new Set<string>();
 
     // Fires before the permission prompt, so only remember the command here.
     // Starting an entry would record commands the user went on to deny.
-    "tool.execute.before": (input, output) =>
+    await ctx.tool.hook("execute.before", (event: any) =>
       swallowFailures(() => {
-        if (input.tool !== BASH_TOOL) return;
-        propose(input.callID, output.args);
-      }),
+        if (event.tool !== SHELL_TOOL || typeof event.id !== "string") return;
+        const { command, description } = (event.input ?? {}) as {
+          command?: unknown;
+          description?: unknown;
+        };
+        if (typeof command !== "string" || command.length === 0) return;
 
-    // The only hook that runs after the permission prompt but before the
-    // command does, and the only one given the resolved working directory.
-    // It also fires for user-run shells and for PTY sessions, which
-    // opencode did not run; those are skipped because they have no
-    // proposal to claim, not because of the call ID check below.
-    "shell.env": (input) =>
-      swallowFailures(() => {
-        if (!input.callID) return;
-        return start(input.callID, input.cwd || directory);
+        if (proposed.size >= MAX_PROPOSED) {
+          const oldest = proposed.keys().next().value;
+          if (oldest !== undefined) proposed.delete(oldest);
+        }
+        proposed.set(event.id, {
+          command,
+          intent:
+            typeof description === "string" && description.length > 0
+              ? description
+              : undefined,
+          sessionID:
+            typeof event.sessionID === "string" ? event.sessionID : undefined,
+        });
       }),
+    );
 
-    // Also fires when the user aborts a command, unlike the error paths,
-    // which skip this hook and leave the entry open.
-    "tool.execute.after": (input, output) =>
-      swallowFailures(() => {
-        if (input.tool !== BASH_TOOL) return;
-        return finish(input.callID, output);
+    // Runs after the permission prompt, right before the command, and is the
+    // only hook given the resolved working directory. It carries no call ID,
+    // so it claims the oldest proposal for the same command. It also fires
+    // for user-run shells, which match no proposal and are skipped.
+    //
+    // The proposal holds the command as this plugin saw it. Plugins run in
+    // file-name order, so atuin.ts sees the command before secretty.ts wraps
+    // it, while this hook sees the wrapped form; either one may match.
+    await ctx.shell.hook("create.before", (event: any) =>
+      swallowFailures(async () => {
+        const command = event.command;
+        if (typeof command !== "string") return;
+        let claimed: string | undefined;
+        for (const [id, p] of proposed) {
+          if (
+            p.command === command ||
+            command.endsWith(shellQuoted(p.command))
+          ) {
+            claimed = id;
+            break;
+          }
+        }
+        if (claimed === undefined) return;
+        const proposal = proposed.get(claimed)!;
+        proposed.delete(claimed);
+
+        const cwd =
+          typeof event.cwd === "string" && event.cwd !== ""
+            ? event.cwd
+            : process.cwd();
+        if (proposal.sessionID && !announced.has(proposal.sessionID)) {
+          announced.add(proposal.sessionID);
+          await sessionStarted(proposal.sessionID, cwd);
+        }
+        const historyId = await startHistory(cwd, proposal);
+        if (historyId) running.set(claimed, { historyId, cwd });
       }),
-  };
+    );
+
+    await ctx.tool.hook("execute.after", (event: any) =>
+      swallowFailures(async () => {
+        if (event.tool !== SHELL_TOOL || typeof event.id !== "string") return;
+        proposed.delete(event.id);
+
+        const entry = running.get(event.id);
+        if (!entry) return;
+        running.delete(event.id);
+
+        await atuin(
+          [
+            "history",
+            "end",
+            entry.historyId,
+            "--exit",
+            String(exitCodeFrom(event)),
+          ],
+          entry.cwd,
+        );
+      }),
+    );
+  },
 };
