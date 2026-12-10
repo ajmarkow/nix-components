@@ -10,12 +10,12 @@ let
   cfg = config.nix-components.obsidianGui;
   obsidianDir = "${cfg.vaultPath}/.obsidian";
   secretsFile =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "/etc/nix-darwin/secrets/agent-dropbox.env"
     else
       "/etc/nixos/secrets/agent-dropbox.env";
   registryFile =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "${config.home.homeDirectory}/Library/Application Support/obsidian/obsidian.json"
     else
       "${config.home.homeDirectory}/.config/obsidian/obsidian.json";

@@ -161,7 +161,7 @@ in
         # never directly. Sandboxed to this user's own state; no container,
         # since every backend here is a trusted first- or second-party server
         # sharing this host's Infisical-injected secrets anyway.
-        systemd.user.services = lib.mkIf pkgs.stdenv.isLinux {
+        systemd.user.services = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
           mcpm = {
             Unit = {
               Description = serviceDescription;
@@ -208,7 +208,7 @@ in
           };
         };
 
-        launchd.agents = lib.mkIf pkgs.stdenv.isDarwin {
+        launchd.agents = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
           mcpm = {
             enable = true;
             config = {

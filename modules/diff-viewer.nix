@@ -221,7 +221,7 @@ in
       # instead. The cleanup timer only deletes *.html, so this survives.
       home.file."diff-viewer/frappe.css".source = ../skills/diff-viewer/frappe.css;
     }
-    (lib.mkIf pkgs.stdenv.isDarwin {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       launchd.agents.diff-viewer-server = {
         enable = true;
         config = {
@@ -243,7 +243,7 @@ in
         };
       };
     })
-    (lib.mkIf (!pkgs.stdenv.isDarwin) {
+    (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
       systemd.user.services.diff-viewer-server = {
         Unit.Description = "Local static server for the diff-viewer skill, exposed via tailscale serve";
         Service = {

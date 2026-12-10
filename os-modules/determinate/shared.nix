@@ -54,7 +54,7 @@
           secretsFile = lib.mkOption {
             type = lib.types.str;
             default =
-              if pkgs.stdenv.isDarwin then
+              if pkgs.stdenv.hostPlatform.isDarwin then
                 "/etc/nix-darwin/secrets/cachix.env"
               else
                 "/etc/nixos/secrets/cachix.env";
