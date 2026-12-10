@@ -47,7 +47,7 @@
         export PNPM_HOME="$HOME/.local/share/pnpm"
         export PATH="$PNPM_HOME:$PATH"
       ''
-      (lib.mkIf pkgs.stdenv.isDarwin ''
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
         fpath=(''${fpath:#/usr/local/share/zsh/site-functions})
         fpath=(~/.docker/completions $fpath)
       '')
@@ -69,7 +69,7 @@
       python = "${pkgs.python3}/bin/python3";
       python3 = "${pkgs.python3}/bin/python3";
     }
-    // lib.optionalAttrs pkgs.stdenv.isDarwin {
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       hsw = "home-manager switch";
       dsw = "source ~/.zshrc && sudo -E darwin-rebuild switch --impure --flake /etc/nix-darwin#AJ-MARKOW-WORK-MACBOOK-PRO";
       showfiles = "defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder";
@@ -86,7 +86,7 @@
       _ZO_DOCTOR = "0";
       CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
     }
-    // lib.optionalAttrs pkgs.stdenv.isDarwin {
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       WEZTERM_CONFIG_FILE = "$HOME/.config/wezterm/wezterm.lua";
       TWEAKCC_CC_INSTALLATION_PATH = "/usr/bin/cc";
     };
@@ -99,7 +99,7 @@
         export ZVM_ESCAPE_KEYTIMEOUT=0.05
       '')
 
-      (lib.mkIf pkgs.stdenv.isDarwin (
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
         lib.mkOrder 1000 ''
           export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
           export PATH="$HOME/.npm-packages/bin:$PATH"
@@ -173,7 +173,7 @@
     '';
   };
 
-  home.activation = lib.mkIf pkgs.stdenv.isDarwin {
+  home.activation = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     dockerCompletions = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       mkdir -p $HOME/.docker/completions
       if command -v docker &>/dev/null; then

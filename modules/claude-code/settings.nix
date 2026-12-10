@@ -13,7 +13,7 @@
     # Lets Claude Code delegate tasks to / request review from the codex CLI.
     # Claude-only: opencode.nix and codex.nix don't understand the
     # .claude-plugin format, so this isn't fed through skills.nix.
-    plugins = [ "${codexPluginCcSource}/plugins/codex" ];
+    plugins.codex = "${codexPluginCcSource}/plugins/codex";
     settings = {
       env = {
         CLAUDE_CODE_DISABLE_ARTIFACT = "1";

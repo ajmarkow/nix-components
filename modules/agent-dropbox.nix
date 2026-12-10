@@ -14,7 +14,7 @@ let
   # using nix-darwin's actual on-disk config directory (/etc/nix-darwin,
   # per aj-skhd.nix's reference to /private/etc/nix-darwin/flake.nix).
   secretsFile =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "/etc/nix-darwin/secrets/agent-dropbox.env"
     else
       "/etc/nixos/secrets/agent-dropbox.env";
@@ -54,7 +54,7 @@ lib.mkMerge [
       fi
     '';
   }
-  (lib.mkIf pkgs.stdenv.isDarwin {
+  (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     launchd.agents.agent-dropbox-sync = {
       enable = true;
       config = {
@@ -64,7 +64,7 @@ lib.mkMerge [
       };
     };
   })
-  (lib.mkIf (!pkgs.stdenv.isDarwin) {
+  (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
     systemd.user.services.agent-dropbox-sync = {
       Unit.Description = "Sync agent-dropbox outbox to S3";
       Service = {

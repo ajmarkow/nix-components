@@ -9,7 +9,7 @@ let
   flagsStr = lib.escapeShellArgs cfg.flags;
   managedKeyCfg = config.nix-components.atuin;
   keyPath =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "/etc/nix-darwin/secrets/atuin-key"
     else
       "/etc/nixos/secrets/atuin-key";

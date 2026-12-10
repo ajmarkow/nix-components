@@ -142,7 +142,9 @@ let
 in
 {
   home.activation.importGpgSigningKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    key_file="${if pkgs.stdenv.isDarwin then "/etc/nix-darwin" else "/etc/nixos"}/secrets/gpg-key.asc"
+    key_file="${
+      if pkgs.stdenv.hostPlatform.isDarwin then "/etc/nix-darwin" else "/etc/nixos"
+    }/secrets/gpg-key.asc"
     if [ -r "$key_file" ]; then
       run ${pkgs.gnupg}/bin/gpg --batch --quiet --import "$key_file"
       run ${pkgs.bash}/bin/bash -c ${lib.escapeShellArg ''
@@ -201,6 +203,6 @@ in
     enableSshSupport = true;
     defaultCacheTtl = 14400;
     maxCacheTtl = 14400;
-    pinentry.package = lib.mkIf pkgs.stdenv.isDarwin pkgs.pinentry_mac;
+    pinentry.package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin pkgs.pinentry_mac;
   };
 }

@@ -37,7 +37,7 @@ in
     enable = lib.mkEnableOption "the OIDC-gated public sidecar in front of the local mcpm aggregate";
   };
 
-  config = lib.mkIf (cfg.enable && pkgs.stdenv.isLinux) {
+  config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux) {
     systemd.user.services.mcpm-oidc-proxy = {
       Unit = {
         Description = "mcpm public connector: OIDC-gated FastMCP proxy in front of mcpm";
