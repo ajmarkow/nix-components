@@ -56,4 +56,28 @@
       post-build-hook = pushHook { inherit lib pkgs config; };
     };
   };
+
+  # The daemon reads nix.custom.conf only at startup, and upstream never
+  # restarts it. A rebuild that adds a cache key otherwise leaves the old
+  # daemon running and every substitute from the new cache is rejected as
+  # "not signed by any of the keys in 'trusted-public-keys'". mkAfter so the
+  # restart runs after home-manager's activation, which still talks to the
+  # daemon. The first run has no stamp, so it restarts once.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    conf=/etc/nix/nix.custom.conf
+    stamp=/var/db/nix-components/nix-custom-conf.sha256
+    if [ -e "$conf" ]; then
+      new="$(/usr/bin/shasum -a 256 "$conf" | /usr/bin/cut -d' ' -f1)"
+      old="$(/bin/cat "$stamp" 2>/dev/null || true)"
+      if [ "$new" != "$old" ]; then
+        echo "nix.custom.conf changed, restarting the Determinate nix daemon..." >&2
+        if /bin/launchctl kickstart -k system/systems.determinate.nix-daemon; then
+          /bin/mkdir -p "$(/usr/bin/dirname "$stamp")"
+          echo "$new" > "$stamp"
+        else
+          echo "warning: nix daemon restart failed; run: sudo launchctl kickstart -k system/systems.determinate.nix-daemon" >&2
+        fi
+      fi
+    fi
+  '';
 }
