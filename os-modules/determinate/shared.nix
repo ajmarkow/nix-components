@@ -67,6 +67,38 @@
           };
         };
 
+        # A manual `determinate-nixd login` stores a token that expires with no
+        # warning. FlakeHub then rejects every fetch with 401 instead of falling
+        # back to anonymous access, which blocks evaluation of any flake with
+        # FlakeHub inputs (the `determinate` input itself has several).
+        flakehubLogin = {
+          enable = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = ''
+              Log determinate-nixd in to FlakeHub from
+              {option}`nix-components.determinate.flakehubLogin.tokenFile`
+              at boot and whenever that file changes. A missing file is a
+              no-op, so hosts without the secret are unaffected.
+            '';
+          };
+
+          tokenFile = lib.mkOption {
+            type = lib.types.str;
+            default =
+              if pkgs.stdenv.hostPlatform.isDarwin then
+                "/etc/nix-darwin/secrets/flakehub-token"
+              else
+                "/etc/nixos/secrets/flakehub-token";
+            defaultText = "/etc/nixos/secrets/flakehub-token (/etc/nix-darwin/... on darwin)";
+            description = ''
+              File holding the bare FlakeHub token (`FLAKEHUB_TOKEN` in
+              Infisical), provisioned by the host's secrets-manifest.
+              Root-owned 0600.
+            '';
+          };
+        };
+
         substituters = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];

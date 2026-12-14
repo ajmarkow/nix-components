@@ -82,4 +82,36 @@
 
     optimise.automatic = lib.mkDefault true;
   };
+
+  # The path unit reruns the login when secrets provisioning rewrites the
+  # token, so a rotated token takes effect without a reboot or rebuild.
+  systemd =
+    let
+      login = config.nix-components.determinate.flakehubLogin;
+    in
+    lib.mkIf login.enable {
+      services.flakehub-login = {
+        description = "Log determinate-nixd in to FlakeHub";
+        wantedBy = [ "multi-user.target" ];
+        after = [
+          "nix-daemon.service"
+          "network-online.target"
+        ];
+        wants = [ "network-online.target" ];
+        unitConfig.ConditionPathExists = login.tokenFile;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${
+            inputs.determinate.packages.${pkgs.stdenv.hostPlatform.system}.default
+          }/bin/determinate-nixd login token --token-file ${login.tokenFile}";
+          Restart = "on-failure";
+          RestartSec = "30s";
+        };
+      };
+
+      paths.flakehub-login = {
+        wantedBy = [ "multi-user.target" ];
+        pathConfig.PathChanged = login.tokenFile;
+      };
+    };
 }
