@@ -51,13 +51,25 @@ let
     lib.foldl' (acc: entry: acc // entry) { } (lib.mapAttrsToList collect entries);
 
   readSkillDirs = dir: builtins.removeAttrs (discoverSkillDirs dir) removedSkills;
+
+  # Allowlist, not removedSkills: ngrok/skills ships more skills than we want,
+  # and new upstream ones should not appear on a flake bump unreviewed.
+  ngrokSkillNames = [
+    "expose-localhost"
+    "secure-endpoint"
+    "troubleshoot-ngrok"
+  ];
+  readNgrokSkillDirs = src: lib.getAttrs ngrokSkillNames (readSkillDirs (src + "/skills"));
+  skillTexts = lib.mapAttrs (_: path: builtins.readFile (path + "/SKILL.md"));
 in
 {
+  inherit readNgrokSkillDirs;
+  readNgrokSkills = src: skillTexts (readNgrokSkillDirs src);
+
   # Returns an attrset of { <skill-name> = <SKILL.md text>; }, used by
   # claude-code.nix's `commands` and opencode.nix's `command` to expose
   # skills as slash commands.
-  readSkills =
-    dir: lib.mapAttrs (_: path: builtins.readFile (path + "/SKILL.md")) (readSkillDirs dir);
+  readSkills = dir: skillTexts (readSkillDirs dir);
 
   inherit readSkillDirs;
 }

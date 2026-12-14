@@ -5,6 +5,7 @@
   superpowersSkillsSource,
   obsidianSkillsSource,
   awsSkillsSource,
+  ngrokSkillsSource,
   ...
 }:
 # opencode is the second agent backend Paseo surfaces natively (alongside
@@ -30,12 +31,13 @@ let
   # Merge precedence (later wins on name collision): paseo-skills ->
   # superpowers -> obsidian -> aws-skills -> local ../skills. Local always
   # wins. Kept identical to claude-code.nix's skillCommands chain.
-  inherit (import ./lib/skills.nix { inherit lib; }) readSkills;
+  inherit (import ./lib/skills.nix { inherit lib; }) readSkills readNgrokSkills;
   skillCommands =
     (readSkills (paseoSkillsSource + "/skills"))
     // (readSkills (superpowersSkillsSource + "/skills"))
     // (readSkills (obsidianSkillsSource + "/plugins/obsidian/skills"))
     // (readSkills awsSkillsSource)
+    // (readNgrokSkills ngrokSkillsSource)
     // (readSkills ../skills);
   opencodeCommands = lib.mapAttrs (_: template: { inherit template; }) skillCommands;
 in

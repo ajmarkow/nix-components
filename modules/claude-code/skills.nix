@@ -4,6 +4,7 @@
   superpowersSkillsSource,
   obsidianSkillsSource,
   awsSkillsSource,
+  ngrokSkillsSource,
   ...
 }:
 let
@@ -13,12 +14,13 @@ let
   # aws-skills -> local ../../skills. Local always wins, so any skill this repo
   # already ships (e.g. test-driven-development) keeps its local version even
   # though upstream sources also define a skill with the same name.
-  inherit (import ../lib/skills.nix { inherit lib; }) readSkills;
+  inherit (import ../lib/skills.nix { inherit lib; }) readSkills readNgrokSkills;
   skillCommands =
     (readSkills (paseoSkillsSource + "/skills"))
     // (readSkills (superpowersSkillsSource + "/skills"))
     // (readSkills (obsidianSkillsSource + "/plugins/obsidian/skills"))
     // (readSkills awsSkillsSource)
+    // (readNgrokSkills ngrokSkillsSource)
     // (readSkills ../../skills);
 in
 {

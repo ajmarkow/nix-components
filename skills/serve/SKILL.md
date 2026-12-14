@@ -1,121 +1,91 @@
 ---
 name: serve
-description: Use when the user wants to preview, share, expose, or test a local file, directory, project, or localhost over the public web — or to stop such a tunnel. Serves via a Python HTTP server and public ngrok tunnel.
-argument-hint: <file-or-directory> [--port PORT]
+description: Use when the user wants to preview or share a local file or directory over the public web, or to stop such a share. Serves static files via a Python HTTP server and an ngrok tunnel. For an app that is already running on a port, use expose-localhost instead.
+argument-hint: <file-or-directory> [--port PORT] | stop [PORT]
 allowed-tools: [Read, Bash, Glob]
 user-invocable: true
 ---
 
-Serve a local file or directory publicly over the web using Python's HTTP server and an ngrok tunnel.
+Serve a local file or directory over the public web with Python's HTTP server and an ngrok tunnel.
 
-## 1. Parse Arguments
+This skill covers only static files. Hand off the rest:
 
-`$ARGUMENTS` contains everything the user typed after `/serve`.
+- An app already running on a port (Vite, Next, an API) → `expose-localhost`.
+- Login, an email allowlist, a password, or IP rules → `expose-localhost` step 2 (sharing with named people) or `secure-endpoint`. Start the tunnel in step 5 below with the policy file it produces.
+- Any `ERR_NGROK_*` code or a URL that does not work → `troubleshoot-ngrok`.
 
-### Stop Command
-If `$ARGUMENTS` is exactly `stop`:
-- Kill the ngrok tunnel: `rtk pkill -f ngrok || true`
-- Kill the HTTP server: `rtk pkill -f "http.server" || true`
-- Wait 1 second for graceful shutdown
-- Confirm: "✓ Server stopped. ngrok tunnel and HTTP server terminated."
-- Stop processing and exit.
+## 1. Parse arguments
 
-### Start Command
-Otherwise, continue with the start flow:
-- Extract the target path (file or directory). If omitted, use the current working directory.
-- If the target is a single file (e.g. `glow-text.html`), serve its parent directory and remember the filename to append to the final URL.
-- Extract an optional `--port PORT` flag. Default port: **8090**.
-- Resolve any relative path to an absolute path.
+`$ARGUMENTS` is everything after `/serve`.
 
-## 2. Validate Target
+- `stop [PORT]` → go to [Stop](#stop).
+- Otherwise:
+  - Target path: file or directory. Default: current working directory. Resolve to an absolute path.
+  - A single file: serve its parent directory, and append the filename to the final URL.
+  - `--port PORT`: default **8090**.
 
-- Confirm the target file or directory exists.
-- If it does not exist, report the error and stop.
+If the content is not obviously meant to be public (private notes, configs, a repo with secrets), ask once whether to require login before you start.
 
-## 3. Kill Conflicting Processes
+## 2. Pre-flight
 
-Check whether the port is already in use:
-```bash
-rtk lsof -i :<port>
-```
+1. Confirm the target exists. If not, report it and stop.
+2. Confirm ngrok is ready: `which ngrok && ngrok config check`. ngrok is installed declaratively (nix-components `modules/packages.nix`). Do not use `nix-shell -p ngrok`.
+3. Confirm a credential: `$NGROK_AUTHTOKEN` is set, or `ngrok config check` reports an authtoken. If neither, tell the user and stop. Never write a token to a file or a command line.
 
-Check whether ngrok is already running and serving the same port:
-```bash
-rtk curl -s http://127.0.0.1:4040/api/tunnels
-```
-
-- If an existing ngrok tunnel is already forwarding the target port, reuse it — extract and return the existing public URL without starting anything new.
-- Otherwise, kill stale processes before starting fresh:
-```bash
-rtk pkill -f "http.server.*<port>" || true
-rtk pkill -f ngrok || true
-```
-
-## 4. Resolve NGROK_AUTHTOKEN
-
-1. Check `$NGROK_AUTHTOKEN` environment variable.
-2. If unset, check `~/.config/ngrok/ngrok.yml` for an `authtoken` line.
-3. If neither exists, ask the user for their token and instruct them to export `NGROK_AUTHTOKEN` before retrying. Stop here — do **not** hardcode or write the token to any file.
-
-## 5. Start Local HTTP Server
+## 3. Reuse or clear this port
 
 ```bash
-rtk python3 -m http.server <port> --directory <target-directory> --bind 127.0.0.1 &
+curl -s http://127.0.0.1:4040/api/tunnels
 ```
 
-Wait ~2 seconds, then verify the server is up:
+- A tunnel already forwards to `127.0.0.1:<port>` → reuse it. Report its URL and stop.
+- Otherwise stop only this skill's processes for that port. Never `pkill -f ngrok` or `pkill ngrok`: that kills other agents' tunnels.
+
 ```bash
-rtk curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:<port>/
+pkill -f "ngrok http .*127.0.0.1:<port>" || true
+pkill -f "http.server <port> " || true
 ```
 
-If the response is not 200, report the error (likely a port conflict) and stop.
+## 4. Start the HTTP server
 
-## 6. Start ngrok Tunnel
-
-Always kill any existing ngrok processes first — stale processes may not respond to the API check in step 3 and will cause a 'multiple endpoints without pooling' error:
 ```bash
-rtk pkill -f ngrok || true
+python3 -m http.server <port> --directory <dir> --bind 127.0.0.1 &
 ```
 
-Wait ~1 second for the process to exit, then launch:
+Poll `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:<port>/` for up to 5 seconds. Not 200 → report a port conflict, suggest `--port`, stop.
+
+## 5. Start the tunnel
+
 ```bash
-NIXPKGS_ALLOW_UNFREE=1 rtk nix-shell -p ngrok --run "NGROK_AUTHTOKEN=$NGROK_AUTHTOKEN ngrok http <port>" &
+ngrok http 127.0.0.1:<port> [--traffic-policy-file <policy.yml>] --log stdout > "${TMPDIR:-/tmp}/serve-ngrok-<port>.log" 2>&1 &
 ```
 
-`NIXPKGS_ALLOW_UNFREE=1` is required because ngrok is an unfree package in nixpkgs.
+Poll `curl -s http://127.0.0.1:4040/api/tunnels` for up to 10 seconds until a tunnel for `127.0.0.1:<port>` appears, and take its `public_url`. If another agent on this host holds port 4040, this one uses 4041, 4042, and so on. Check those too.
 
-Wait ~8 seconds for ngrok to initialize and establish the tunnel.
+If the tunnel does not appear, read the log and hand off to `troubleshoot-ngrok`.
 
-## 7. Retrieve and Report Public URL
+## 6. Confirm and report
 
-Query the ngrok local API:
-```bash
-rtk curl -s http://127.0.0.1:4040/api/tunnels
-```
+1. Confirm the endpoint is live with the ngrok MCP tool `gw_list_endpoints`. Match on the public URL. If the ngrok MCP tools are missing or failing, tell the user. Do not claim the check passed.
+2. With a login policy, `curl -s -o /dev/null -w '%{http_code}' <url>` must return a redirect (302/303), not 200.
+3. Report the URL (with `/<filename>` for a single file), the access mode, and `/serve stop <port>`.
 
-Parse `.tunnels[0].public_url` from the JSON response.
+## Stop
 
-- If the original target was a specific file, append `/<filename>` to the URL.
-- Report the full public URL to the user.
-
-## 8. Error Handling
-
-- **ngrok auth error**: Report the specific error from ngrok output and remind the user to set `NGROK_AUTHTOKEN`.
-- **Port already bound**: Suggest retrying with `--port <alternative>`.
-- **nix-shell cannot find ngrok**: Suggest ensuring nix is installed or using a pre-installed ngrok binary.
+- `stop <port>`: run the two scoped `pkill` lines from step 3 for that port.
+- `stop` alone: list tunnels from `127.0.0.1:4040/api/tunnels`. If exactly one forwards to a port with a `python3 -m http.server`, stop that one. If there are several, ask which.
+- Confirm with `gw_list_endpoints` that the URL is gone. Report "Stopped tunnel and HTTP server on port <port>."
 
 ## Notes
 
-- The ngrok free tier shows a browser interstitial on first visit — this is expected behavior.
-- The tunnel stays alive as long as the ngrok process runs; it dies when the terminal session ends.
-- To stop serving: Use `/serve stop` to cleanly terminate both the ngrok tunnel and HTTP server.
+- The free plan shows a browser interstitial on first visit. This is expected.
+- The tunnel lives as long as the ngrok process.
 
 ## Examples
 
-| Command | Effect |
-|---|---|
-| `/serve` | Serves current working directory on port 8090 |
-| `/serve glow-text.html` | Serves parent directory, URL points to the file |
-| `/serve ./dist` | Serves the `dist` directory on port 8090 |
-| `/serve index.html --port 3000` | Serves parent directory on port 3000 |
-| `/serve stop` | Cleanly terminates the ngrok tunnel and HTTP server |
+| Command                     | Effect                                             |
+| --------------------------- | -------------------------------------------------- |
+| `/serve`                    | Serve the current directory on port 8090           |
+| `/serve report.html`        | Serve the parent directory; URL points to the file |
+| `/serve ./dist --port 3000` | Serve `dist` on port 3000                          |
+| `/serve stop 3000`          | Stop the tunnel and HTTP server on port 3000       |

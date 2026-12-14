@@ -7,15 +7,17 @@
   superpowersSkillsSource,
   obsidianSkillsSource,
   awsSkillsSource,
+  ngrokSkillsSource,
   ...
 }:
 let
-  inherit (import ./lib/skills.nix { inherit lib; }) readSkillDirs;
+  inherit (import ./lib/skills.nix { inherit lib; }) readSkillDirs readNgrokSkillDirs;
   skillDirs =
     (readSkillDirs (paseoSkillsSource + "/skills"))
     // (readSkillDirs (superpowersSkillsSource + "/skills"))
     // (readSkillDirs (obsidianSkillsSource + "/plugins/obsidian/skills"))
     // (readSkillDirs awsSkillsSource)
+    // (readNgrokSkillDirs ngrokSkillsSource)
     // (readSkillDirs ../skills);
 
   skillFiles = lib.mapAttrs' (

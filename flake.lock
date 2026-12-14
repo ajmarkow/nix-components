@@ -281,6 +281,22 @@
         "type": "github"
       }
     },
+    "ngrok-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797011556,
+        "narHash": "sha256-hmDM34fMEpvqk6HEEERNhXnKiM3p/661/Xh6YY5XgGs=",
+        "owner": "ngrok",
+        "repo": "skills",
+        "rev": "fcea1b4a3b70e11f4d0ff0e31007cd6245a75427",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ngrok",
+        "repo": "skills",
+        "type": "github"
+      }
+    },
     "nix": {
       "inputs": {
         "bdwgc": "bdwgc",
@@ -517,6 +533,7 @@
         "determinate": "determinate",
         "flake-parts": "flake-parts_2",
         "home-manager": "home-manager",
+        "ngrok-skills": "ngrok-skills",
         "nixpkgs": "nixpkgs_3",
         "obsidian-skills": "obsidian-skills",
         "paseo": "paseo",

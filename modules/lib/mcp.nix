@@ -109,6 +109,17 @@ let
       headerVar = "CLOUDFLARE_API_TOKEN";
       env.CLOUDFLARE_API_TOKEN = "\${CLOUDFLARE_API_TOKEN}";
     };
+    ngrok = {
+      # OAuth is the default flow and can't complete headless under mcpm, so
+      # this uses an ngrok *access token* (not an API key or agent authtoken --
+      # the server rejects both). The token's scopes bound what agents can do;
+      # give it read-only scopes unless agents must change the account.
+      url = "https://mcp.ngrok.com/mcp";
+      headerName = "Authorization";
+      headerPrefix = "Bearer ";
+      headerVar = "NGROK_MCP_ACCESS_TOKEN";
+      env.NGROK_MCP_ACCESS_TOKEN = "\${NGROK_MCP_ACCESS_TOKEN}";
+    };
 
     todoist = {
       command = "npx";

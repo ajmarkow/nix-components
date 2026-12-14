@@ -31,7 +31,7 @@ jobs:
         run: |
           inputs=(
             flake-parts paseo-skills superpowers-skills obsidian-skills
-            catppuccin-obsidian aws-skills codex-plugin-cc pyproject-nix uv2nix
+            catppuccin-obsidian aws-skills ngrok-skills codex-plugin-cc pyproject-nix uv2nix
             pyproject-build-systems claude-code-nix codex-cli-nix
             snippet-cli treefmt-nix determinate
           )
@@ -66,7 +66,7 @@ jobs:
           Weekly automated update of the following flake inputs:
 
           \`flake-parts\`, \`paseo-skills\`, \`superpowers-skills\`, \`obsidian-skills\`,
-          \`catppuccin-obsidian\`, \`aws-skills\`, \`codex-plugin-cc\`, \`pyproject-nix\`,
+          \`catppuccin-obsidian\`, \`aws-skills\`, \`ngrok-skills\`, \`codex-plugin-cc\`, \`pyproject-nix\`,
           \`uv2nix\`, \`pyproject-build-systems\`, \`claude-code-nix\`, \`codex-cli-nix\`,
           \`snippet-cli\`, \`treefmt-nix\`, \`determinate\`
 

@@ -18,6 +18,7 @@ let
       superpowersSkillsSource = inputs.superpowers-skills;
       obsidianSkillsSource = inputs.obsidian-skills;
       awsSkillsSource = inputs.aws-skills;
+      ngrokSkillsSource = inputs.ngrok-skills;
     };
   };
   namesNeedingSkillArgs = [

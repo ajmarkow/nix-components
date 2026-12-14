@@ -61,6 +61,10 @@
       url = "github:zxkane/aws-skills";
       flake = false;
     };
+    ngrok-skills = {
+      url = "github:ngrok/skills";
+      flake = false;
+    };
     codex-plugin-cc = {
       url = "github:openai/codex-plugin-cc";
       flake = false;
