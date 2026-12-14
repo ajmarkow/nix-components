@@ -88,8 +88,15 @@ in
     # `zvm_after_init_commands` for exactly this case: anything queued there
     # runs at the end of its deferred init, after its own bindkey calls, so
     # it's the only point where atuin's Ctrl-R binding reliably wins.
+    #
+    # The `ah` picker (scripts/atuin-ah.zsh) binds Alt-R the same way, for
+    # the same reason.
     programs.zsh.initContent = lib.mkOrder 1000 ''
       zvm_after_init_commands+=('eval "$(${lib.getExe cfg.package} init zsh ${flagsStr})"')
+      ${lib.replaceStrings [ "@atuin@" "@fzf@" ] [ (lib.getExe cfg.package) (lib.getExe pkgs.fzf) ] (
+        builtins.readFile ../scripts/atuin-ah.zsh
+      )}
+      zvm_after_init_commands+=('bindkey -M viins "^[r" _ah_widget; bindkey -M vicmd "^[r" _ah_widget')
     '';
   };
 }
