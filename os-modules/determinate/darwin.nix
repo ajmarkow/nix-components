@@ -57,6 +57,31 @@
     };
   };
 
+  # WatchPaths reruns the login when the secrets app rewrites the token.
+  # determinate-nixd comes from the .pkg installer, not the store (see top).
+  # A missing token exits 0 so KeepAlive does not retry it; a failed login
+  # (e.g. offline at boot) exits non-zero and is retried every 30s.
+  launchd.daemons.flakehub-login =
+    let
+      login = config.nix-components.determinate.flakehubLogin;
+      file = lib.escapeShellArg login.tokenFile;
+    in
+    lib.mkIf login.enable {
+      serviceConfig = {
+        ProgramArguments = [
+          "/bin/sh"
+          "-c"
+          "[ -f ${file} ] || exit 0; exec /usr/local/bin/determinate-nixd login token --token-file ${file}"
+        ];
+        RunAtLoad = true;
+        WatchPaths = [ login.tokenFile ];
+        KeepAlive.SuccessfulExit = false;
+        ThrottleInterval = 30;
+        StandardErrorPath = "/var/log/flakehub-login.log";
+        StandardOutPath = "/var/log/flakehub-login.log";
+      };
+    };
+
   # The daemon reads nix.custom.conf only at startup, and upstream never
   # restarts it. A rebuild that adds a cache key otherwise leaves the old
   # daemon running and every substitute from the new cache is rejected as
