@@ -282,7 +282,7 @@ let
       local file=$1 owner=$2 key_list=$3 required_list=$4 template_file=$5
       local key substitution_vars="" missing=false
       local -a keys required_keys
-      selected "$file" || return
+      selected "$file" || return 0
       read -r -a keys <<<"$key_list"
       read -r -a required_keys <<<"$required_list"
 
