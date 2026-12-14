@@ -121,6 +121,26 @@ let
       # TODOIST_API_TOKEN, so the template on the right stays unchanged.
       env.TODOIST_API_KEY = "\${TODOIST_API_TOKEN}";
     };
+    # Hardened config from the upstream README: read-only tool allowlist and
+    # masked secret values, so names and paths reach the model but values do
+    # not. The machine identity is provisioned under INFISICAL_MCP_* names
+    # (nix-server infisical-mcp.env): the infisical CLI reads
+    # INFISICAL_UNIVERSAL_AUTH_* from any environment it runs in, and the
+    # secrets pipeline's `infisical login` must never pick up this narrower
+    # identity if the file is ever sourced more widely.
+    infisical = {
+      command = "npx";
+      args = [
+        "-y"
+        "@infisical/mcp"
+      ];
+      env = {
+        INFISICAL_UNIVERSAL_AUTH_CLIENT_ID = "\${INFISICAL_MCP_CLIENT_ID}";
+        INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET = "\${INFISICAL_MCP_CLIENT_SECRET}";
+        INFISICAL_ENABLED_TOOLS = "list-projects,list-secrets,get-secret,list-folders";
+        INFISICAL_MASK_SECRET_VALUES = "true";
+      };
+    };
     obsidian = {
       command = "npx";
       args = [
