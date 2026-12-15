@@ -6,6 +6,7 @@ let
   beszelAgent = import ./os-modules/beszel-agent;
   nixLd = import ./os-modules/nix-ld.nix;
   resticBackupDarwin = import ./os-modules/restic-backup-darwin.nix;
+  espanso = import ./os-modules/espanso;
 
   # OS-level (NixOS / nix-darwin) home-manager defaults shared by every host
   # repo: nix-mac, nix-server, nix-pixelbook.
@@ -40,6 +41,7 @@ in
     tailscale = tailscale.darwin;
     beszel-agent = beszelAgent.darwin;
     restic-backup = resticBackupDarwin;
+    espanso = espanso.darwin;
   };
 
   flake.nixosModules = {
@@ -49,5 +51,6 @@ in
     mcpm-serve = mcpmServe;
     beszel-agent = beszelAgent.nixos;
     nix-ld = nixLd;
+    espanso = espanso.nixos;
   };
 }
