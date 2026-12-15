@@ -19,6 +19,7 @@ let
       obsidianSkillsSource = inputs.obsidian-skills;
       awsSkillsSource = inputs.aws-skills;
       ngrokSkillsSource = inputs.ngrok-skills;
+      diffViewerSkillsSource = inputs.nix-diff-viewer.skills;
     };
   };
   namesNeedingSkillArgs = [
@@ -52,7 +53,8 @@ let
           (moduleDir + "/${name}")
         ]
         ++ lib.optional (builtins.elem name namesNeedingSkillArgs) skillSourceArgs
-        ++ lib.optional (builtins.elem name namesNeedingCliPackageArgs) cliPackageArgs;
+        ++ lib.optional (builtins.elem name namesNeedingCliPackageArgs) cliPackageArgs
+        ++ lib.optional (name == "diff-viewer.nix") inputs.nix-diff-viewer.homeManagerModules.default;
       }
       // lib.optionalAttrs (name == "claude-code.nix") {
         _module.args.uv2nix = inputs.uv2nix;

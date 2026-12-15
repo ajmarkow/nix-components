@@ -86,28 +86,14 @@
             touch "$out"
           '';
 
-        # Scoped to exactly the files each test touches (rather than `${./.}`,
-        # which copies the whole repo) so these drvPaths stay stable across
-        # unrelated changes elsewhere in the tree -- load-bearing for the
-        # drv-equivalence harness in tests/equivalence, which would otherwise
-        # see every commit as touching these two checks.
-        diff-viewer = pkgs.runCommand "diff-viewer-tests" { } ''
-          cd ${
-            lib.fileset.toSource {
-              root = ./.;
-              fileset = lib.fileset.unions [
-                ./tests/test_diff_viewer_header.py
-                ./scripts/diff-viewer-header.py
-                ./skills/diff-viewer/frappe.css
-                ./modules/diff-viewer.nix
-                ./per-system.nix
-              ];
-            }
-          }
-          PYTHONDONTWRITEBYTECODE=1 ${pkgs.python3}/bin/python3 -m unittest tests/test_diff_viewer_header.py
-          touch "$out"
-        '';
+        # The diff-viewer tests live upstream in nix-diff-viewer; re-export
+        # them so this repo's CI still runs them against the locked input.
+        diff-viewer = inputs.nix-diff-viewer.checks.${pkgs.stdenv.hostPlatform.system}.tests;
 
+        # Scoped to exactly the files the test touches (rather than `${./.}`,
+        # which copies the whole repo) so the drvPath stays stable across
+        # unrelated changes elsewhere in the tree -- load-bearing for the
+        # drv-equivalence harness in tests/equivalence.
         mcpm-environment = pkgs.runCommand "mcpm-environment-tests" { } ''
           cd ${
             lib.fileset.toSource {

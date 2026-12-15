@@ -69,6 +69,10 @@
       url = "github:openai/codex-plugin-cc";
       flake = false;
     };
+    nix-diff-viewer = {
+      url = "github:ajmarkow/nix-diff-viewer";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     pyproject-nix = {
       url = "github:pyproject-nix/pyproject.nix";
       inputs.nixpkgs.follows = "nixpkgs";

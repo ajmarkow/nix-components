@@ -8,6 +8,7 @@
   obsidianSkillsSource,
   awsSkillsSource,
   ngrokSkillsSource,
+  diffViewerSkillsSource,
   ...
 }:
 let
@@ -18,6 +19,7 @@ let
     // (readSkillDirs (obsidianSkillsSource + "/plugins/obsidian/skills"))
     // (readSkillDirs awsSkillsSource)
     // (readNgrokSkillDirs ngrokSkillsSource)
+    // (readSkillDirs diffViewerSkillsSource)
     // (readSkillDirs ../skills);
 
   skillFiles = lib.mapAttrs' (

@@ -6,6 +6,7 @@
   obsidianSkillsSource,
   awsSkillsSource,
   ngrokSkillsSource,
+  diffViewerSkillsSource,
   ...
 }:
 # opencode is the second agent backend Paseo surfaces natively (alongside
@@ -38,6 +39,7 @@ let
     // (readSkills (obsidianSkillsSource + "/plugins/obsidian/skills"))
     // (readSkills awsSkillsSource)
     // (readNgrokSkills ngrokSkillsSource)
+    // (readSkills diffViewerSkillsSource)
     // (readSkills ../skills);
   opencodeCommands = lib.mapAttrs (_: template: { inherit template; }) skillCommands;
 in

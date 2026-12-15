@@ -6,14 +6,14 @@ on:
     branches:
       - main
     paths-ignore:
-      - '.github/**'
-      - '**.md'
+      - ".github/**"
+      - "**.md"
   pull_request:
     branches:
       - main
     paths-ignore:
-      - '.github/**'
-      - '**.md'
+      - ".github/**"
+      - "**.md"
 
 jobs:
   check:
@@ -30,7 +30,7 @@ jobs:
         [{"system":"x86_64-linux","runner":"ubicloud-standard-2"},
          {"system":"aarch64-darwin","runner":"avrea-macos-latest-8-vcpu"}]
       # check-flags deliberately empty. No --no-build: a full check is what
-      # actually runs checks.<system>.diff-viewer (the tests/ unittest), which
+      # actually runs checks.<system>.diff-viewer (nix-diff-viewer's unittest), which
       # --no-build silently reduces to "derivation evaluated to ...drv" without
       # executing a thing. No --impure either, unlike nix-mac -- nothing in this
       # repo reads builtins.getEnv.

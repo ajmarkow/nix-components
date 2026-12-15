@@ -5,6 +5,7 @@
   obsidianSkillsSource,
   awsSkillsSource,
   ngrokSkillsSource,
+  diffViewerSkillsSource,
   ...
 }:
 let
@@ -21,6 +22,7 @@ let
     // (readSkills (obsidianSkillsSource + "/plugins/obsidian/skills"))
     // (readSkills awsSkillsSource)
     // (readNgrokSkills ngrokSkillsSource)
+    // (readSkills diffViewerSkillsSource)
     // (readSkills ../../skills);
 in
 {
