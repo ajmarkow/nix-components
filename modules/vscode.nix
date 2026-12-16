@@ -16,7 +16,6 @@
       # Attribute names are the lowercased publisher.name.
       extensions = with pkgs.nix-vscode-extensions.vscode-marketplace-release; [
         jnoortheen.nix-ide
-        eamodio.gitlens
         redhat.vscode-yaml
         pkief.material-icon-theme
         dracula-theme.theme-dracula
