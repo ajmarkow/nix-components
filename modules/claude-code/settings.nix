@@ -31,6 +31,10 @@
         # keypress input no agent can send. GIT_PAGER wins over core.pager,
         # so this disables paging for agent sessions only.
         GIT_PAGER = "cat";
+        # gh pages through less, which stalls on "Press RETURN to continue"
+        # in the Bash tool's limited terminal.
+        GH_PAGER = "cat";
+        BASH_DEFAULT_TIMEOUT_MS = "240000";
       };
       permissions = {
         allow = [
