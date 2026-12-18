@@ -42,6 +42,7 @@ let
     // (readSkills diffViewerSkillsSource)
     // (readSkills ../skills);
   opencodeCommands = lib.mapAttrs (_: template: { inherit template; }) skillCommands;
+  inherit ((import ../lib/models.nix).openrouter) model endpoint;
 in
 {
   imports = [
@@ -62,6 +63,7 @@ in
     context = import ./lib/claude-md-content.nix;
     settings = {
       command = opencodeCommands;
+      model = "openrouter/${model}";
       provider = {
         # Only the free OpenCode Zen models should show in the /models
         # picker for the built-in opencode (Zen) provider.
@@ -86,12 +88,17 @@ in
         openrouter = {
           options.apiKey = "{env:OPENROUTER_API_KEY}";
           whitelist = [
+            model
             "google/gemma-4-31b-it:free"
-            "meta/muse-spark-1.2-contributor"
-            "meta/muse-spark-1.3-contributor"
             "thinkingmachines/inkling-small:free"
             "thinkingmachines/inkling:free"
           ];
+          models = lib.optionalAttrs (endpoint != null) {
+            ${model}.options.provider = {
+              only = [ endpoint ];
+              allow_fallbacks = false;
+            };
+          };
         };
       };
     };
