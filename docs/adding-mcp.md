@@ -69,8 +69,20 @@ renders `~/.config/mcpm/servers.json` and runs the `mcpm` service.
 Everywhere else `nix-components.mcp.enable` only points agents at
 `nix-components.mcp.endpoint`.
 
+## Sandbox rules
+
+The `mcpm` service runs with `ProtectHome=read-only` and `PrivateTmp`.
+Each server gets only the `env` set in its entry -- it does not inherit the
+service's environment.
+
+- Merge `cacheEnv` into the `env` of every npx/uvx server, so its package
+  cache lands under `~/.cache/mcpm/` (in the unit's `ReadWritePaths`).
+- If the server writes anything else (profiles, tokens, state), point that
+  path under `~/.cache/mcpm/` too, through its own env var. Otherwise it fails
+  with EROFS at runtime, not at eval time.
+
 ## After editing
 
-Run `nix flake check --no-build`, commit, and push. CI deploys via
+Run `nix flake check` (same flags as CI), commit, and push. CI deploys via
 home-manager; redeploying nix-server picks up the new set. No `servers.json`
 is written by hand -- Nix generates it on the server.
