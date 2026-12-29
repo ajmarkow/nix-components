@@ -196,7 +196,9 @@ let
       command = "npx";
       args = [
         "-y"
-        "camofox-mcp@latest"
+        # Pinned: @latest re-resolves on every mcpm start, so a bad upstream
+        # release breaks the server with no change here. Bump deliberately.
+        "camofox-mcp@1.17.0"
       ];
       env = {
         CAMOFOX_URL = "http://127.0.0.1:18096";

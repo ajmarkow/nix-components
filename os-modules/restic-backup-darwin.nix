@@ -67,7 +67,7 @@ in
         its own restic repository at `b2:<bucket>:<hostName>`. Set explicitly
         rather than derived from the runtime hostname, so a renamed host does
         not silently start a fresh repository. Mirrors
-        `services.resticBackup.hostName` in `modules/restic.nix`.
+        `nix-components.resticBackup.hostName` in `modules/restic.nix`.
       '';
     };
 

@@ -52,17 +52,17 @@ module needs no special `_module.args`.
 Namespace `services.resticBackup`, chosen so it does not collide with the
 upstream `services.restic` tree that it configures.
 
-| Option | Type | Default |
-|---|---|---|
-| `enable` | bool | `false` |
-| `hostName` | str | `""` — must be set when enabled |
-| `bucket` | str | `""` — must be set when enabled |
-| `paths` | list of str | `[]` — must be non-empty when enabled |
-| `exclude` | list of str | `[]` |
-| `timerConfig` | attrs | `{ OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "1h"; }` |
-| `pruneOpts` | list of str | `[ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ]` |
-| `environmentFile` | str | `/etc/nixos/secrets/restic.env` |
-| `passwordFile` | str | `/etc/nixos/secrets/restic-password` |
+| Option            | Type        | Default                                                                   |
+| ----------------- | ----------- | ------------------------------------------------------------------------- |
+| `enable`          | bool        | `false`                                                                   |
+| `hostName`        | str         | `""` — must be set when enabled                                           |
+| `bucket`          | str         | `""` — must be set when enabled                                           |
+| `paths`           | list of str | `[]` — must be non-empty when enabled                                     |
+| `exclude`         | list of str | `[]`                                                                      |
+| `timerConfig`     | attrs       | `{ OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "1h"; }` |
+| `pruneOpts`       | list of str | `[ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ]`               |
+| `environmentFile` | str         | `/etc/nixos/secrets/restic.env`                                           |
+| `passwordFile`    | str         | `/etc/nixos/secrets/restic-password`                                      |
 
 Example host usage:
 
@@ -137,10 +137,10 @@ Two files are required, not one, because the upstream module asserts that
 exactly one of `passwordFile` or `passwordCommand` is set. `RESTIC_PASSWORD`
 therefore cannot be supplied through `environmentFile`.
 
-| Secret | File | Required |
-|---|---|---|
-| `B2_ACCOUNT_ID` | `/etc/nixos/secrets/restic.env` | Required |
-| `B2_ACCOUNT_KEY` | `/etc/nixos/secrets/restic.env` | Required |
+| Secret                     | File                                 | Required |
+| -------------------------- | ------------------------------------ | -------- |
+| `B2_ACCOUNT_ID`            | `/etc/nixos/secrets/restic.env`      | Required |
+| `B2_ACCOUNT_KEY`           | `/etc/nixos/secrets/restic.env`      | Required |
 | restic repository password | `/etc/nixos/secrets/restic-password` | Required |
 
 The bucket name is not a secret and stays in Nix.

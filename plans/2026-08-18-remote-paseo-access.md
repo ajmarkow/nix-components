@@ -8,7 +8,7 @@
 
 **Tech Stack:** nix-components home-manager modules, Infisical, paseo CLI (`@getpaseo/cli`).
 
-**Spec:** `docs/superpowers/specs/2026-08-18-remote-paseo-access-design.md`
+**Spec:** `plans/specs/2026-08-18-remote-paseo-access-design.md`
 
 **Prerequisite (already done):** `PASEO_PASSWORD` is set in Infisical prod, project `0bd4a4d8-f58e-4bad-9d65-c16ee9aeae7e`. The pixelbook uses a different Infisical project — set `PASEO_PASSWORD` there when that project is created.
 
@@ -19,6 +19,7 @@
 ### Task 1: Create the paseo-remote home-manager module
 
 **Files:**
+
 - Create: `modules/paseo-remote.nix` (nix-components repo)
 
 `home-modules.nix` auto-registers every `modules/*.nix` file as `homeModules.<name>`, so no wiring file changes are needed in this repo.
@@ -79,6 +80,7 @@ rtk git -C /Users/ajmarkow/Documents/nix-components commit -m "feat(paseo): add 
 ### Task 2: Update agent guidance in claude-md-content.nix
 
 **Files:**
+
 - Modify: `modules/lib/claude-md-content.nix` (nix-components repo, "Inter-Agent Messaging" section, near line 110)
 
 - [ ] **Step 1: REQUIRED — invoke the `adding-to-claude-md` skill before editing**
@@ -138,6 +140,7 @@ It owns propagation (CI on nix-components, then the nix-components input bump on
 ### Task 4: Wire into nix-mac and verify end-to-end
 
 **Files:**
+
 - Modify: `/etc/nix-darwin/flake.nix` (`home-manager.sharedModules` list, near line 340; `flake.lock` via targeted update)
 
 - [ ] **Step 1: Bump only the nix-components input**

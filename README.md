@@ -51,7 +51,7 @@ lock.
 ```nix
 imports = [ inputs.nix-components.homeModules.restic ];
 
-services.resticBackup = {
+nix-components.resticBackup = {
   enable   = true;
   hostName = "nix-server";          # -> b2:aj-backups:nix-server
   bucket   = "aj-backups";
@@ -91,8 +91,8 @@ Nix, never committed:
 | `/etc/nixos/secrets/restic.env`      | `B2_ACCOUNT_ID=...` and `B2_ACCOUNT_KEY=...` | `0400` |
 | `/etc/nixos/secrets/restic-password` | The repository password, alone on one line   | `0400` |
 
-Both paths are configurable via `services.resticBackup.environmentFile` and
-`services.resticBackup.passwordFile`.
+Both paths are configurable via `nix-components.resticBackup.environmentFile` and
+`nix-components.resticBackup.passwordFile`.
 
 ## OS modules
 

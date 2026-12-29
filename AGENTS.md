@@ -29,14 +29,14 @@ Prefer the `nixos` MCP server (`nix` / `nix_versions` tools) to query nixpkgs �
 
 This flake uses [flake-parts](https://flake.parts) to split outputs across files. System-independent outputs (e.g. `homeModules`) go inside the `flake = { ... }` block in `flake.nix`. Per-system outputs (e.g. `packages`) are defined in `perSystem` modules and imported via the top-level `imports` list.
 
-`packages.nix` at the repo root is one such module. Other flakes consume its outputs as:
+`per-system.nix` is one such module. It turns every top-level `pkgs/<name>.nix` into `packages.<system>.<name>`. Other flakes consume them as:
 
 ```nix
-inputs.nix-components.packages.${system}.ripgrep
 inputs.nix-components.packages.${system}.summarize
+inputs.nix-components.packages.${system}.semble
 ```
 
-To add a new per-system output, either extend `packages.nix` or add a new file and import it in `flake.nix`.
+To add a package, create `pkgs/<name>.nix`; it is picked up automatically. To add another kind of per-system output, extend `per-system.nix` or add a new file and import it in `flake.nix`. (`modules/packages.nix` is different: it is the `home.packages` home module.)
 
 ## CLAUDE.md / AGENTS.md are Nix-generated — never edit them directly
 
@@ -54,28 +54,27 @@ Nix will refuse to evaluate files that are not tracked by Git, even if they exis
 
 The companion server repo is named **`nix-server`** (at `/var/lib/paseo/projects/nix-server`). Do not use the old name `server-2-config`.
 
-## Claude Code skills
+## Agent skills
 
-Skills registered with `programs.claude-code.commands` come from two sources:
+Claude Code, Codex, and opencode get the same skill set. Skills come from:
 
 - **Local skills** — directories under `skills/` in this repo, committed directly
-- **Upstream paseo skills** — fetched at build time from `github:getpaseo/paseo` via the `paseo-skills` flake input
+- **Upstream skills** — read from locked `flake = false` inputs: `paseo-skills`, `superpowers-skills`, `obsidian-skills`, `aws-skills`, `ngrok-skills`, and `nix-diff-viewer`. (`codex-plugin-cc` is a Claude Code plugin wired in `modules/claude-code/settings.nix`, not a skill source.)
 
-The merge happens in `modules/claude-code.nix`. Do not commit paseo skills into `skills/` — they are read directly from the locked flake input at evaluation time.
+`modules/lib/skills.nix` discovers skills and applies `removedSkills`. `modules/claude-code/skills.nix` merges the sources (later wins; local `skills/` always wins); `modules/codex.nix` and `modules/opencode.nix` consume the same helpers. Do not commit upstream skills into `skills/`.
 
-To update the upstream paseo skills to their latest version:
+To update one upstream source: `nix flake update <input>` (the weekly workflow also bumps them). To add a local skill, create `skills/<name>/SKILL.md`; it is picked up automatically.
 
-```bash
-nix flake update paseo-skills
-```
+## Plans and backlog
 
-To add a new local skill, create `skills/<name>/SKILL.md`. It will be picked up automatically.
+- Write plans to `plans/` and design specs to `plans/specs/`, not `docs/superpowers/` (the superpowers skills' default path).
+- `backlog/` is historical. The Backlog.md tooling was removed (8fbe311, 79349b6). Do not add tasks there; track work on the Todoist board.
 
 ## Linting and dead code
 
 Two linters are available in the devShell (`nix develop`):
 
-- **statix** — catches Nix antipatterns (e.g. `with pkgs;`, `rec` where unnecessary, deprecated syntax)
+- **statix** — catches Nix antipatterns (e.g. `rec` where unnecessary, deprecated syntax). The repo still uses `with pkgs;` in package lists on purpose; do not churn it.
   - `statix check` — report warnings
   - `statix fix` — auto-fix safe issues
 

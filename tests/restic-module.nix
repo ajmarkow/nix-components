@@ -32,7 +32,7 @@ let
       modules = [
         resticModule
         baseHome
-        { services.resticBackup = resticBackup; }
+        { nix-components.resticBackup = resticBackup; }
       ];
     }).config;
 

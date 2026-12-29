@@ -12,10 +12,16 @@
 }:
 
 let
-  cfg = config.services.resticBackup;
+  cfg = config.nix-components.resticBackup;
 in
 {
-  options.services.resticBackup = {
+  # Old name kept as an alias so host repos can switch over in their own
+  # nix-components bump. Remove once no host sets services.resticBackup.
+  imports = [
+    (lib.mkRenamedOptionModule [ "services" "resticBackup" ] [ "nix-components" "resticBackup" ])
+  ];
+
+  options.nix-components.resticBackup = {
     enable = lib.mkEnableOption "restic backups to the shared Backblaze B2 bucket";
 
     hostName = lib.mkOption {
@@ -120,7 +126,7 @@ in
       {
         assertion = pkgs.stdenv.hostPlatform.isLinux;
         message = ''
-          services.resticBackup supports Linux only. On other platforms
+          nix-components.resticBackup supports Linux only. On other platforms
           home-manager's services.restic creates the restic-b2 wrapper script
           and nothing else -- no service, no timer -- pending launchd support
           (home-manager issue #7924). Enabling it on macOS would silently back
@@ -130,21 +136,21 @@ in
       {
         assertion = cfg.hostName != "";
         message = ''
-          services.resticBackup.hostName must be set. It names this host's
+          nix-components.resticBackup.hostName must be set. It names this host's
           subdirectory in the shared B2 bucket.
         '';
       }
       {
         assertion = cfg.bucket != "";
         message = ''
-          services.resticBackup.bucket must be set to the shared Backblaze B2
+          nix-components.resticBackup.bucket must be set to the shared Backblaze B2
           bucket name.
         '';
       }
       {
         assertion = cfg.paths != [ ];
         message = ''
-          services.resticBackup.paths must list at least one path to back up.
+          nix-components.resticBackup.paths must list at least one path to back up.
         '';
       }
     ];
