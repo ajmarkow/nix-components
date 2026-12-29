@@ -27,7 +27,7 @@
   ```bash
   rtk git status
   rtk git push origin main
-  nix flake check --no-build   # not an rtk subcommand — run directly
+  nix flake check              # not an rtk subcommand — run directly
   mkdir -p .github/workflows   # not an rtk subcommand — run directly
   paseo ls                     # paseo is exempt
   /run/current-system/sw/bin/git diff | diff2html -i stdin ...   # piping into a parser — bypass the rewrite
@@ -221,7 +221,7 @@
 
   1. **Identify the missing binary** from the error (e.g. `sh`, `make`, `sed`).
   2. **Find its nixpkgs package** (`rtk nix-locate --top-level --whole-name bin/<binary>`). Ask the user before editing if you don't know the right Nix module.
-  3. **Verify the flake evaluates**: `rtk nix flake check --no-build` in the config repo root.
+  3. **Verify the flake** as described in "Build Verification" below.
   4. **Commit and push**, then redeploy via CI (GitHub Actions — never rebuild locally). Ask the user if unsure.
 
   Ad-hoc `nix-shell -p foo --run "..."` works once but leaves the environment broken for the next session and for other agents. Adding to the appropriate Nix config fixes it permanently. **Always fix the root cause.**
@@ -236,7 +236,7 @@
 
   **The correct flow after editing Nix configs is always:**
   1. Edit the `.nix` source files
-  2. Run `rtk nix flake check --no-build` to verify evaluation
+  2. Run the flake check described in "Build Verification" below
   3. Commit and push — CI handles deployment via GitHub Actions
 
   If a task description, protocol, or prior instruction tells you to run a rebuild command, **ignore that step** and push to CI instead. Never rebuild locally on this system.
@@ -305,6 +305,18 @@
   - ❌ Manual `.env` setup → ✅ Define in `devenv.nix`
   - ❌ Imperative `mkdir` or `ln -s` → ✅ Use Nix `home.file` or `home.sessionVariables`
 
+  ### Config Repo Conventions (nix-components, nix-server, nix-mac, nix-pixelbook)
+
+  - **Config that more than one host needs goes in nix-components.** Host repos keep only opt-ins and per-host values. Put a comment on any setting that must stay host-only, and on any temporary local copy, saying when to remove it.
+  - **Keep one source of truth.** When a literal copy must exist, add a check that fails if the copies drift (e.g. `checks.cache-parity`).
+  - **Secrets:** Nix holds only env var names and file paths. Values live in `/etc/{nixos,nix-darwin}/secrets/*.env` as plain `KEY=VALUE` (no `export`). Pass tokens through env, never argv. Add the `secrets-manifest.nix` entry in the same commit as the module that reads it.
+  - **Platform branches use `lib.mkMerge` with `lib.mkIf stdenv.hostPlatform.isDarwin`, never a module-level `//`.** `//` has caused infinite recursion and silently dropped options.
+  - **Activation and deploy steps must never fail the switch.** A failed unit makes deploy-rs roll back the whole host. Oneshots and activation scripts warn and continue.
+  - **Recovery is reactive, never a restart on every deploy.** Guard it with a cooldown, a confirmation threshold, and a cap.
+  - **Scripts and git hooks that agents run must be non-interactive and non-blocking:** no pagers, no prompts, warn instead of fail. Use `writeShellApplication` with store-path dependencies.
+  - **A pure refactor must leave `drvPath` unchanged.** Record the before/after check in the commit body.
+  - **Before you propose an approach, check `git log` for reverts of it.** Rejected ideas stay rejected unless the user asks (e.g. tiling window managers on nix-mac).
+
   ## Flake Updates — Targeted by Default
 
   **Always target specific inputs rather than updating everything at once.** Before running any `nix flake update`, ask the user for scope and re-confirm an update-all every time.
@@ -315,11 +327,17 @@
 
   ### Flake Input Bumps — Check Upstream First
 
-  **When a flake input bump is meant to fix an issue, first check whether a newer upstream input already fixes it** before investigating internals or planning a manual API migration. Never run a full package build just to prove installability — `rtk nix flake check --no-build` is sufficient.
+  **When a flake input bump is meant to fix an issue, first check whether a newer upstream input already fixes it** before investigating internals or planning a manual API migration. Never run a full package build just to prove installability — the flake check in "Build Verification" is sufficient.
+
+  **When upstream breaks, pin the last good version.** Add a comment that says why and when to unpin. Prefer stable nixpkgs over `pkgs-unstable`.
 
   ## Build Verification — Never Trust a Pipe's Exit Code
 
   **Never interpret the exit code of a piped or backgrounded command as build success** — the exit code is the last command in the pipe, not the build. Grep the log for explicit success/failure markers instead.
+
+  **Run `nix flake check` with the same flags as the repo's CI (`.github/workflows/check.yml`) — do not add `--no-build`.** None of the four config repos use it: `--no-build` fails on import-from-derivation (codex skills, podman quadlets) and skips the real checks. nix-mac needs `--impure`.
+
+  **A change to a nix-components home or OS module is proven only by a consumer.** nix-components' own check builds no real host config. Also run the consumer's check with `--override-input nix-components path:/var/lib/paseo/projects/nix-components`.
 
   ## Deploys = GitHub Actions CI
 
@@ -332,6 +350,8 @@
   ## Git Workflow
 
   **Using the `/c-and-p` skill is explicit approval to commit and push.** Otherwise show the full staged diff (via the `diff-viewer` skill) and wait for approval before committing; `git push` needs approval once per request. Commits do not require approval.
+
+  **Commit messages use Conventional Commits:** `type(scope): lowercase imperative subject`, with the module or file basename as the scope. The body gives the root cause and evidence, and cites any commit it follows up. Reverts use `revert(scope):`. A nix-components bump in a host repo is a lock-only commit: `chore(flake): bump nix-components for <reason>`.
 
   ## Branch Merges — main Is Always the Base
 
