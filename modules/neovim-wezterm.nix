@@ -8,8 +8,8 @@
       enable = true;
       lazyLoad.enable = false;
       settings = {
-        multiplexer_integration = "wezterm";
-        at_edge = "wrap";
+        mux.backend = "wezterm";
+        move.at_edge = "wrap";
       };
     };
 
