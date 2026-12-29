@@ -72,6 +72,7 @@
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       hsw = "home-manager switch";
       dsw = "source ~/.zshrc && sudo -E darwin-rebuild switch --impure --flake /etc/nix-darwin#AJ-MARKOW-WORK-MACBOOK-PRO";
+      cdrebuild = "cd /etc/nix-darwin && git pull && nix run .#rebuild";
       showfiles = "defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder";
       hidefiles = "defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder";
       claude-monitor = "claude-monitor --plan pro";
