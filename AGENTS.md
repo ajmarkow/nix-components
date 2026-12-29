@@ -4,6 +4,23 @@
 
 Do not create `mcp.json` files manually. This repo manages MCP configuration declaratively through Nix. See [adding-mcp.md](docs/adding-mcp.md) for where and how to add an MCP server entry.
 
+MCP servers run inside the sandboxed `mcpm` systemd service. **A server may write only inside that unit's `ReadWritePaths`.** Redirect npx/uvx/npm caches and temp dirs into those paths (see the comments in `modules/lib/mcp.nix` and `modules/mcp.nix`), or the server fails with EROFS.
+
+## Module conventions
+
+- **Options live under `nix-components.<camelCase>.*`.** Give each module `_file` and a `key = "nix-components-<name>"` so a module imported twice is deduplicated.
+- **Importing a module turns it on.** Add an `enable` option (default off) only when the module needs secrets or host infrastructure. Hardcode values that no host changes.
+- **OS modules with platform differences use `os-modules/<name>/{default,shared,darwin,nixos}.nix`** (see `os-modules/tailscale/`). If a platform cannot support a feature, fail with an assertion. Never silently do nothing.
+- **Build `pkgs/` against this flake's own nixpkgs**, so fixed-output hashes stay the same in every consumer. Package Python tools that nixpkgs lacks from a uv2nix workspace (`pkgs/*-workspace`), not from a broken upstream flake.
+
+## Agent harness parity
+
+Claude Code, Codex, and opencode share skills (`modules/lib/skills.nix`), the CLAUDE.md content, MCP config, memory-guard, secretty, and atuin. **When you change one harness, make the same change in the other two**, or say why not. To drop an unwanted upstream skill, add it to `removedSkills` in `modules/lib/skills.nix`. Do not fork the skill.
+
+## New flake inputs
+
+Add every new upstream input to the `inputs=(...)` list in `.github/workflows/update-flake-inputs.yml`, or it never gets the weekly bump. `nixpkgs` and `home-manager` stay out of that list on purpose (shared pin across four repos). `paseo` is pinned to a release tag and bumped with the `bump-paseo` skill.
+
 ## nixpkgs searches
 
 Prefer the `nixos` MCP server (`nix` / `nix_versions` tools) to query nixpkgs — it hits live APIs and is more current than the CLI. Fall back to `nix search <package>` when the MCP server is unavailable. Do NOT spawn agents to search nixpkgs or clone the repo—it's massive. Always check for official packages before installing globally via npm.
