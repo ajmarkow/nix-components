@@ -1,12 +1,18 @@
-{ ... }:
+{ pkgs, ... }:
 {
+  # Pinned copy of the plugin; wezterm.plugin.require would clone master (v3),
+  # which no longer ships the WezTerm plugin.
+  xdg.configFile."wezterm/smart_splits.lua".source = "${
+    pkgs.callPackage ./lib/smart-splits-src.nix { }
+  }/plugin/init.lua";
+
   # Set Wezterm Config
   programs.wezterm = {
     enable = true;
     extraConfig = ''
       -- Pull in the wezterm API
       local wezterm = require('wezterm')
-      local smart_splits = wezterm.plugin.require('https://github.com/mrjones2014/smart-splits.nvim')
+      local smart_splits = require('smart_splits')
       local config = wezterm.config_builder()
 
       -- Set custom keybindings (merged with smart-splits keys below)

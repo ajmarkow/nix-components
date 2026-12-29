@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   programs.nixvim = {
     # Wezterm Integration - seamless pane navigation between Neovim and Wezterm
@@ -7,9 +7,16 @@
     plugins.smart-splits = {
       enable = true;
       lazyLoad.enable = false;
+      package = pkgs.vimUtils.buildVimPlugin {
+        pname = "smart-splits.nvim";
+        version = "2.1.1";
+        src = pkgs.callPackage ./lib/smart-splits-src.nix { };
+        # Docs-generation script, not part of the plugin.
+        nvimSkipModules = [ "vimdoc-gen" ];
+      };
       settings = {
-        mux.backend = "wezterm";
-        move.at_edge = "wrap";
+        multiplexer_integration = "wezterm";
+        at_edge = "wrap";
       };
     };
 
